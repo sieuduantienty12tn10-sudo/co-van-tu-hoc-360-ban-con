@@ -282,12 +282,14 @@ byId('authForm').addEventListener('submit',async e=>{
  }catch(err){setMessage(err.message||'Không thể xác thực. Vui lòng thử lại.')}
  finally{byId('authSubmit').disabled=false}
 });
-supabase.auth.onAuthStateChange(async(_event,session)=>{
+supabase.auth.onAuthStateChange((event,session)=>{
  const user=session?.user||null;updateAccount(user);
- if(user){
+ if(event==='SIGNED_IN'&&user){
   closeAuth();
-  const status=byId('cloudStatus');if(status)status.textContent='Đang đồng bộ…';
-  try{await loadWorkspace(user)}catch(e){console.error(e);if(status)status.textContent='Lỗi đồng bộ';toast('Đăng nhập được nhưng chưa đồng bộ dữ liệu.')}
+  Promise.resolve().then(async()=>{
+   const status=byId('cloudStatus');if(status)status.textContent='Đang đồng bộ…';
+   try{await loadWorkspace(user)}catch(e){console.error(e);if(status)status.textContent='Lỗi đồng bộ';toast('Đăng nhập được nhưng chưa đồng bộ dữ liệu.')}
+  });
  }
 });
 (async()=>{
