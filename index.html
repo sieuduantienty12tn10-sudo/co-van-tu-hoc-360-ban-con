@@ -21,7 +21,17 @@
 .pomo-visual span{width:76px;height:76px;border-radius:50%;display:grid;place-items:center;background:white;font-size:25px}
 @media(max-width:560px){.pomo-wrap{grid-template-columns:1fr auto}.pomo-visual{width:75px;height:75px}.pomo-visual span{width:60px;height:60px}}
 </style>
-</head>
+
+<style>
+.account-trigger{border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:12px;padding:9px 12px;font-size:12px;font-weight:750}
+.auth-backdrop{position:fixed;inset:0;background:#17163dcc;z-index:100;display:none;align-items:center;justify-content:center;padding:18px}
+.auth-backdrop.open{display:flex}.auth-panel{width:min(100%,430px);background:#fff;border-radius:20px;padding:23px;box-shadow:0 20px 70px #0003}
+.auth-panel h2{margin:0 0 6px;font-size:21px}.auth-panel p{margin:0 0 17px;color:var(--muted);font-size:12px}
+.auth-panel label{display:block;font-size:12px;font-weight:700;margin:10px 0 5px}.auth-panel .field{margin-bottom:4px}
+.auth-actions{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap}.auth-message{font-size:12px;margin-top:12px;min-height:18px;color:#6256d9}
+.auth-close{float:right;border:0;background:#f2f1fb;border-radius:9px;padding:7px 10px}
+@media(max-width:560px){.account-trigger{padding:8px 9px;font-size:11px}}
+</style></head>
 <body>
 <div class="app">
 <aside class="sidebar">
@@ -39,7 +49,7 @@
  <div class="side-note"><b>🌟 Bạn làm được mà!</b>Mỗi ngày tiến bộ một chút, tương lai sẽ khác biệt.</div>
 </aside>
 <main class="main">
-<header class="topbar"><div><div class="eyebrow">CỐ VẤN TỰ HỌC 360 / <span id="crumb">TỔNG QUAN</span></div><h1 id="greeting">Xin chào, bạn học! 👋</h1></div><div class="profile"><div class="avatar">🎒</div><div class="who"><b>Học sinh THPT</b><div class="muted">Hành trình của bạn</div></div></div></header>
+<header class="topbar"><div><div class="eyebrow">CỐ VẤN TỰ HỌC 360 / <span id="crumb">TỔNG QUAN</span></div><h1 id="greeting">Xin chào, bạn học! 👋</h1></div><div class="profile"><div class="avatar">🎒</div><div class="who"><b>Học sinh THPT</b><div class="muted">Hành trình của bạn</div></div></div><div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><span class="muted" id="cloudStatus">Chỉ lưu trên thiết bị</span><button class="account-trigger" id="accountTrigger" type="button">☁ Đăng nhập</button></div></header>
 <section class="page active" id="page-home">
  <div class="hero"><div class="eyebrow">✨ CHÀO MỪNG ĐẾN VỚI HÀNH TRÌNH TỰ HỌC</div><h2>Học chủ động,<br>tương lai bứt phá!</h2><p>Người bạn đồng hành giúp bạn lập kế hoạch, khám phá kiến thức và chinh phục mục tiêu học tập.</p><button class="btn-white" onclick="go('plan')">Xem kế hoạch học tập →</button></div>
  <div class="stats">
@@ -106,7 +116,7 @@
 const $=id=>document.getElementById(id),subjects=[['Toán học','📐','#efedff'],['Ngữ văn','📖','#ffeaf2'],['Tiếng Anh','🌍','#e6f5ff'],['Vật lý','⚡','#fff2df'],['Hóa học','🧪','#e6f8ef'],['Sinh học','🌱','#edfae9'],['Lịch sử','🏛️','#fff1e7'],['Địa lý','🌏','#e5f5f5'],['Tin học','💻','#f0eaff']];
 let tasks=[{id:1,name:'Ôn tập kiến thức Toán học',subject:'Toán học',done:false},{id:2,name:'Đọc và phân tích một tác phẩm văn học',subject:'Ngữ văn',done:false},{id:3,name:'Học 10 từ vựng tiếng Anh mới',subject:'Tiếng Anh',done:false}],notes=[],minutes=0,quizPlayed=0;
 try{const x=JSON.parse(localStorage.getItem('ct360-data')||'null');if(x){tasks=x.tasks||tasks;notes=x.notes||[];minutes=x.minutes||0;quizPlayed=x.quizPlayed||0}}catch(e){}
-function save(){try{localStorage.setItem('ct360-data',JSON.stringify({tasks,notes,minutes,quizPlayed}))}catch(e){}}
+function save(){try{localStorage.setItem('ct360-data',JSON.stringify({tasks,notes,minutes,quizPlayed}));if(window.cvth360CloudSave)window.cvth360CloudSave()}catch(e){}}
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 let toastTimer;function toast(s){let el=$('toast');if(!el){el=document.createElement('div');el.id='toast';el.style.cssText='position:fixed;bottom:75px;left:50%;transform:translateX(-50%);background:#24245b;color:white;padding:11px 16px;border-radius:11px;font-size:12px;z-index:30;box-shadow:0 5px 25px #2223';document.body.appendChild(el)}el.textContent=s;el.style.display='block';clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.style.display='none',2200)}
 const now=new Date();$('greeting').textContent=(now.getHours()<11?'Chào buổi sáng':now.getHours()<18?'Chào buổi chiều':'Chào buổi tối')+', bạn học! 👋';
@@ -168,4 +178,121 @@ pomoPaint();
 render();save();
 })();
 </script>
-</body></html>
+
+<div class="auth-backdrop" id="authBackdrop" role="dialog" aria-modal="true" aria-labelledby="authTitle">
+ <div class="auth-panel">
+  <button class="auth-close" id="authClose" type="button" aria-label="Đóng">✕</button>
+  <div class="eyebrow">TÀI KHOẢN CỐ VẤN TỰ HỌC 360</div>
+  <h2 id="authTitle">Đăng nhập</h2>
+  <p>Đăng nhập để đồng bộ kế hoạch, nhật ký và thời gian học giữa các thiết bị.</p>
+  <form id="authForm">
+   <div id="displayNameWrap" hidden><label for="authName">Tên hiển thị</label><input class="field" id="authName" maxlength="60" autocomplete="name" placeholder="Tên của bạn"></div>
+   <label for="authEmail">Email</label><input class="field" id="authEmail" type="email" autocomplete="email" required placeholder="ban@example.com">
+   <label for="authPassword">Mật khẩu</label><input class="field" id="authPassword" type="password" minlength="8" autocomplete="current-password" required placeholder="Ít nhất 8 ký tự">
+   <div class="auth-actions"><button class="btn" id="authSubmit" type="submit">Đăng nhập</button><button class="btn-light" id="authSwitch" type="button">Tạo tài khoản</button></div>
+  </form>
+  <div class="auth-message" id="authMessage" role="status"></div>
+ </div>
+</div>
+<script type="module">
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.90.1';
+const SUPABASE_URL='https://qpeopunifduhagsygapc.supabase.co';
+const SUPABASE_KEY='sb_publishable_ZaW4eXnv3B075TAryUaZdg_absXKrN3';
+const supabase=createClient(SUPABASE_URL,SUPABASE_KEY);
+window.cvth360CloudUser=null;
+let authMode='login',saveTimer=null,cloudBusy=false;
+const byId=id=>document.getElementById(id);
+const setMessage=s=>{byId('authMessage').textContent=s};
+function openAuth(){byId('authBackdrop').classList.add('open');byId('authEmail').focus()}
+function closeAuth(){byId('authBackdrop').classList.remove('open')}
+function updateAccount(user){
+ window.cvth360CloudUser=user||null;
+ const b=byId('accountTrigger');
+ if(user){b.textContent='☁ '+(user.email||'Đã đăng nhập');b.title='Tài khoản: '+user.email}
+ else {b.textContent='☁ Đăng nhập';b.title='Đăng nhập để đồng bộ dữ liệu'}
+}
+function setMode(mode){
+ authMode=mode;
+ byId('authTitle').textContent=mode==='login'?'Đăng nhập':'Tạo tài khoản';
+ byId('displayNameWrap').hidden=mode==='login';
+ byId('authPassword').autocomplete=mode==='login'?'current-password':'new-password';
+ byId('authSubmit').textContent=mode==='login'?'Đăng nhập':'Đăng ký';
+ byId('authSwitch').textContent=mode==='login'?'Tạo tài khoản':'Đã có tài khoản? Đăng nhập';
+ setMessage('');
+}
+function getLocalWorkspace(){
+ try{return JSON.parse(localStorage.getItem('ct360-data')||'{}')}catch(_){return {}}
+}
+async function pushWorkspace(){
+ const user=window.cvth360CloudUser;
+ if(!user||cloudBusy)return;
+ cloudBusy=true;
+ try{
+  const {error}=await supabase.from('student_workspace_data').upsert({
+   user_id:user.id,workspace:getLocalWorkspace(),updated_at:new Date().toISOString()
+  },{onConflict:'user_id'});
+  if(error)throw error;
+  const status=byId('cloudStatus');if(status)status.textContent='Đã đồng bộ';
+ }catch(e){console.error('Cloud sync:',e);const status=byId('cloudStatus');if(status)status.textContent='Chưa đồng bộ'}
+ finally{cloudBusy=false}
+}
+window.cvth360CloudSave=function(){
+ if(!window.cvth360CloudUser)return;
+ clearTimeout(saveTimer);saveTimer=setTimeout(pushWorkspace,900);
+};
+async function loadWorkspace(user){
+ const {data,error}=await supabase.from('student_workspace_data').select('workspace,updated_at').eq('user_id',user.id).maybeSingle();
+ if(error)throw error;
+ const local=getLocalWorkspace();
+ if(data&&data.workspace){
+  const hasLocal=!!(local.tasks||local.notes||local.minutes||local.quizPlayed);
+  if(hasLocal){
+   const useCloud=confirm('Tài khoản đã có dữ liệu trên đám mây. Nhấn OK để tải dữ liệu trên đám mây về thiết bị này; nhấn Cancel để giữ dữ liệu trên thiết bị và đồng bộ lên tài khoản.');
+   if(useCloud){localStorage.setItem('ct360-data',JSON.stringify(data.workspace));location.reload();return}
+   await pushWorkspace();
+  }else{
+   localStorage.setItem('ct360-data',JSON.stringify(data.workspace));location.reload();return;
+  }
+ }else{
+  await pushWorkspace();
+ }
+}
+byId('accountTrigger').addEventListener('click',()=>{
+ if(window.cvth360CloudUser){
+  if(confirm('Bạn đang đăng nhập bằng '+window.cvth360CloudUser.email+'. Đăng xuất khỏi tài khoản này?'))supabase.auth.signOut();
+ }else openAuth();
+});
+byId('authClose').addEventListener('click',closeAuth);
+byId('authBackdrop').addEventListener('click',e=>{if(e.target===byId('authBackdrop'))closeAuth()});
+byId('authSwitch').addEventListener('click',()=>setMode(authMode==='login'?'signup':'login'));
+byId('authForm').addEventListener('submit',async e=>{
+ e.preventDefault();const email=byId('authEmail').value.trim(),password=byId('authPassword').value;
+ byId('authSubmit').disabled=true;setMessage('Đang xử lý…');
+ try{
+  if(authMode==='signup'){
+   const displayName=byId('authName').value.trim();
+   const {data,error}=await supabase.auth.signUp({email,password,options:{data:{display_name:displayName}}});
+   if(error)throw error;
+   if(data.session){setMessage('Tạo tài khoản thành công. Đang tải dữ liệu…')}
+   else {setMessage('Đã tạo tài khoản. Hãy kiểm tra email để xác nhận, sau đó đăng nhập.');return}
+  }else{
+   const {error}=await supabase.auth.signInWithPassword({email,password});
+   if(error)throw error;
+  }
+ }catch(err){setMessage(err.message||'Không thể xác thực. Vui lòng thử lại.')}
+ finally{byId('authSubmit').disabled=false}
+});
+supabase.auth.onAuthStateChange(async(_event,session)=>{
+ const user=session?.user||null;updateAccount(user);
+ if(user){
+  closeAuth();
+  const status=byId('cloudStatus');if(status)status.textContent='Đang đồng bộ…';
+  try{await loadWorkspace(user)}catch(e){console.error(e);if(status)status.textContent='Lỗi đồng bộ';toast('Đăng nhập được nhưng chưa đồng bộ dữ liệu.')}
+ }
+});
+(async()=>{
+ const {data:{session}}=await supabase.auth.getSession();
+ updateAccount(session?.user||null);
+ if(session?.user){const status=byId('cloudStatus');if(status)status.textContent='Đang đồng bộ…';try{await loadWorkspace(session.user)}catch(e){console.error(e);if(status)status.textContent='Lỗi đồng bộ'}}
+})();
+</script></body></html>
