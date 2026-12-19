@@ -292,35 +292,49 @@ window.cvth360CloudSave=function(){
  if(!window.cvth360CloudUser)return;
  clearTimeout(saveTimer);saveTimer=setTimeout(pushWorkspace,900);
 };
-let workspaceLoadPromise=null,workspaceLoadUserId=null;
+function stableWorkspaceString(value){
+ if(Array.isArray(value))return '['+value.map(stableWorkspaceString).join(',')+']';
+ if(value&&typeof value==='object')return '{'+Object.keys(value).sort().map(k=>JSON.stringify(k)+':'+stableWorkspaceString(value[k])).join(',')+'}';
+ return JSON.stringify(value);
+}
+const workspaceLoadPromises=new Map(),workspaceLoadedUsers=new Set();
 async function loadWorkspace(user){
- if(workspaceLoadPromise&&workspaceLoadUserId===user.id)return workspaceLoadPromise;
- workspaceLoadUserId=user.id;
- workspaceLoadPromise=(async()=>{
+ if(workspaceLoadedUsers.has(user.id))return;
+ if(workspaceLoadPromises.has(user.id))return workspaceLoadPromises.get(user.id);
+ const task=(async()=>{
   const {data,error}=await supabase.from('student_workspace_data').select('workspace,updated_at').eq('user_id',user.id).maybeSingle();
   if(error)throw error;
   const local=getLocalWorkspace();
   if(data&&data.workspace){
    const localHasData=!!(local.tasks||local.notes||local.minutes||local.quizPlayed);
-   const localJson=JSON.stringify(local),cloudJson=JSON.stringify(data.workspace);
-   // Same data on both sides is already synchronized; never ask the user to choose again.
-   if(localHasData&&localJson===cloudJson){
+   const sameData=stableWorkspaceString(local)===stableWorkspaceString(data.workspace);
+   if(localHasData&&sameData){
     const status=byId('cloudStatus');if(status)status.textContent='Đã đồng bộ';
     return;
    }
    if(localHasData){
     const useCloud=confirm('Tài khoản đã có dữ liệu trên đám mây. Nhấn OK để tải dữ liệu trên đám mây về thiết bị này; nhấn Cancel để giữ dữ liệu trên thiết bị và đồng bộ lên tài khoản.');
-    if(useCloud){localStorage.setItem('ct360-data',cloudJson);location.reload();return}
+    if(useCloud){
+     localStorage.setItem('ct360-data',JSON.stringify(data.workspace));
+     workspaceLoadedUsers.add(user.id);
+     location.reload();
+     return;
+    }
     await pushWorkspace();
    }else{
-    localStorage.setItem('ct360-data',cloudJson);location.reload();return;
+    localStorage.setItem('ct360-data',JSON.stringify(data.workspace));
+    workspaceLoadedUsers.add(user.id);
+    location.reload();
+    return;
    }
   }else{
    await pushWorkspace();
   }
+  workspaceLoadedUsers.add(user.id);
  })();
- try{return await workspaceLoadPromise}
- finally{workspaceLoadPromise=null;workspaceLoadUserId=null}
+ workspaceLoadPromises.set(user.id,task);
+ try{return await task}
+ finally{workspaceLoadPromises.delete(user.id)}
 }
 byId('accountTrigger').addEventListener('click',()=>{
  if(window.cvth360CloudUser){
