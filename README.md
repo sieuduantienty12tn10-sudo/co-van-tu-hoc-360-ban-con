@@ -20,10 +20,12 @@ Nền tảng hỗ trợ học sinh THPT (lớp 10–12) xây dựng thói quen t
 - Cố vấn học tập theo kịch bản mẫu.
 - Nhật ký học tập.
 - Thống kê thời gian và tiến độ.
-- Lưu dữ liệu cục bộ bằng localStorage trên trình duyệt.
+- Lưu dữ liệu cục bộ bằng localStorage khi chưa đăng nhập.
+- Đăng ký/đăng nhập bằng email và mật khẩu qua Supabase Auth.
+- Đồng bộ nhiệm vụ, nhật ký, thời gian học và số lượt luyện tập lên Supabase theo tài khoản; dữ liệu được giới hạn theo từng người dùng bằng Row Level Security.
 
 ## Giới hạn hiện tại
-Đây là prototype frontend tĩnh. Chưa có đăng nhập, cơ sở dữ liệu dùng chung, đồng bộ nhiều thiết bị, nội dung học liệu đầy đủ hoặc kết nối mô hình AI/API. Không nhập thông tin nhạy cảm vào bản demo.
+Đây là prototype frontend tĩnh. Chức năng tài khoản và đồng bộ dữ liệu cá nhân đã được nối với Supabase; nội dung học liệu đầy đủ, đồng bộ câu hỏi từ website quản trị và kết nối mô hình AI/API vẫn đang được phát triển. Chỉ sử dụng email cá nhân phù hợp và không dùng mật khẩu trùng với tài khoản quan trọng khác.
 
 ## Công nghệ
 HTML, CSS và JavaScript thuần; không yêu cầu cài đặt package hay build tool.
